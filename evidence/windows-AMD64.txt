@@ -1,0 +1,69 @@
+fix binary: C:\repro\bare-pipe\prebuilds\win32-x64\bare-pipe.bare
+Microsoft Windows 11 Pro build 10.0.26200.0, AMD64
+bare v1.33.4
+userA SID S-1-5-21-3772302357-3210768734-433670930-1001
+release = bare-pipe@4.3.1 (npm)
+fix     = d46c9f0 Add remoteCredentials() and an ownerOnly listen option
+
+=== release (server mode plain)
+-- userB (attempt 1) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB opens it read-only (cmd type):
+private data for the owner
+-- userA (Mirall) connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+{"side":"server","event":"listening","mode":"plain"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+
+=== release, ownerOnly asked for (server mode owner-only)
+-- userB (attempt 1) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB opens it read-only (cmd type):
+private data for the owner
+-- userA (Mirall) connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+{"side":"server","event":"listening","mode":"owner-only"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+
+=== fix (server mode plain)
+-- userB (attempt 1) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB opens it read-only (cmd type):
+private data for the owner
+-- userA (Mirall) connects:
+{"side":"client","event":"connected","server":{"pid":10872,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1001"}}
+{"side":"client","event":"received","data":"private data for the owner"}
+{"side":"server","event":"listening","mode":"plain"}
+{"side":"server","event":"connection","peer":{"pid":3856,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1002"}}
+{"side":"server","event":"connection","peer":{"pid":3856,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1002"}}
+{"side":"server","event":"connection","peer":{"pid":18220,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1001"}}
+
+=== fix, ownerOnly (server mode owner-only)
+-- userB (attempt 1) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB (attempt 2) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB (attempt 3) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB (attempt 4) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB (attempt 5) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB (attempt 6) connects:
+{"side":"client","event":"error","code":"EPERM"}
+-- userB opens it read-only (cmd type):
+Access is denied.
+-- userA (Mirall) connects:
+{"side":"client","event":"connected","server":{"pid":12976,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1001"}}
+{"side":"client","event":"received","data":"private data for the owner"}
+{"side":"server","event":"listening","mode":"owner-only"}
+{"side":"server","event":"connection","peer":{"pid":16552,"uid":null,"gid":null,"sid":"S-1-5-21-3772302357-3210768734-433670930-1001"}}
+
+Manual: run repro\client.js once from an elevated prompt against a fix server, and once from a
+second machine as \\<host>\pipe\repro-..., and record both outcomes here.

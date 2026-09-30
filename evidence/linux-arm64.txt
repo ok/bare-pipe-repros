@@ -1,0 +1,87 @@
+bare v1.33.4, Linux 6.12.76-linuxkit aarch64
+release = bare-pipe@4.3.1 (npm)
+main    = 72c8b37 Audit the workflows on every change (#40)
+fix     = d46c9f0 Add remoteCredentials() and an ownerOnly listen option
+
+=== release (umask 022, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"755"}
+-- srwxr-xr-x alice
+-- bob connects:
+{"side":"client","event":"error","code":"EACCES"}
+-- alice connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== release (umask 000, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"777"}
+-- srwxrwxrwx alice
+-- bob connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+-- alice connects:
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== release, ownerOnly asked for (umask 000, server mode owner-only)
+{"side":"server","event":"listening","mode":"owner-only","socketMode":"777"}
+-- srwxrwxrwx alice
+-- bob connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+-- alice connects:
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== main (umask 000, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"777"}
+-- srwxrwxrwx alice
+-- bob connects:
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+-- alice connects:
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== fix (umask 000, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"777"}
+-- srwxrwxrwx alice
+-- bob connects:
+{"side":"client","event":"connected","server":{"pid":1074,"uid":1001,"gid":1001,"sid":null}}
+{"side":"server","event":"connection","peer":{"pid":1094,"uid":1002,"gid":1002,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
+-- alice connects:
+{"side":"server","event":"connection","peer":{"pid":1113,"uid":1001,"gid":1001,"sid":null}}
+{"side":"client","event":"connected","server":{"pid":1074,"uid":1001,"gid":1001,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== fix, ownerOnly (umask 000, server mode owner-only)
+{"side":"server","event":"listening","mode":"owner-only","socketMode":"600"}
+-- srw------- alice
+-- bob connects:
+{"side":"client","event":"error","code":"EACCES"}
+-- alice connects:
+{"side":"client","event":"connected","server":{"pid":1135,"uid":1001,"gid":1001,"sid":null}}
+{"side":"server","event":"connection","peer":{"pid":1174,"uid":1001,"gid":1001,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== fix, ownerOnly (umask 022, server mode owner-only)
+{"side":"server","event":"listening","mode":"owner-only","socketMode":"600"}
+-- srw------- alice
+-- bob connects:
+{"side":"client","event":"error","code":"EACCES"}
+-- alice connects:
+{"side":"client","event":"connected","server":{"pid":1196,"uid":1001,"gid":1001,"sid":null}}
+{"side":"server","event":"connection","peer":{"pid":1235,"uid":1001,"gid":1001,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== upstream test suite on the fix branch
+exit 0
+# tests = 97/97 pass
+# asserts = 213/213 pass

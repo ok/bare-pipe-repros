@@ -1,0 +1,31 @@
+bare v1.33.4, macOS 15.7.9 arm64
+release = bare-pipe@4.3.1 (npm)
+fix     = d46c9f0 Add remoteCredentials() and an ownerOnly listen option
+
+=== release (umask 000, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"777"}
+-- srwxrwxrwx oliver
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== release, ownerOnly asked for (umask 000, server mode owner-only)
+{"side":"server","event":"listening","mode":"owner-only","socketMode":"777"}
+-- srwxrwxrwx oliver
+{"side":"client","event":"connected","server":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"server","event":"connection","peer":"unknown (bare-pipe has no remoteCredentials())"}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== fix (umask 000, server mode plain)
+{"side":"server","event":"listening","mode":"plain","socketMode":"777"}
+-- srwxrwxrwx oliver
+{"side":"client","event":"connected","server":{"pid":86718,"uid":501,"gid":20,"sid":null}}
+{"side":"server","event":"connection","peer":{"pid":86721,"uid":501,"gid":20,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
+
+=== fix, ownerOnly (umask 000, server mode owner-only)
+{"side":"server","event":"listening","mode":"owner-only","socketMode":"600"}
+-- srw------- oliver
+{"side":"client","event":"connected","server":{"pid":86745,"uid":501,"gid":20,"sid":null}}
+{"side":"server","event":"connection","peer":{"pid":86748,"uid":501,"gid":20,"sid":null}}
+{"side":"client","event":"received","data":"private data for the owner"}
