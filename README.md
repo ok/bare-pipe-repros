@@ -81,3 +81,52 @@ Everyone plain read only. Any program that asks for read access alone, `cmd`'s `
 in and receives what the server writes. The owner connects in every row, and with the fix both ends
 report the owner's SID (`…-1001`). An earlier run without the read-only open is kept as
 `evidence/windows-AMD64-run1.txt`.
+
+## An owner-only server drops a client that connects as soon as it starts (Windows)
+
+Separate from the two gaps above, and found in `bare-pipe@4.4.2`, which has `ownerOnly`. On
+Windows an owner-only server checks each accepted client and drops, without an error, a client whose
+process was created after the pipe connected, as a process that reused the ID of a peer that exited.
+It takes the time the pipe connected from the coarse system clock (`GetSystemTimeAsFileTime`), while
+process creation times come from the precise clock. The coarse clock trails the precise one by up to
+a tick, so a client of the same user that connects within a tick of starting can look newer than its
+own connection, and is dropped. The client sees the pipe close before any data arrives.
+
+Programs that start slowly never meet it: a Bare or Node client takes far longer than a tick to
+reach its first connection. A small native client does.
+
+`repro/windows-fast-client.c` connects to a pipe as its first action and reports whether the server
+answered. `repro/windows-fast-client-server.js` is an owner-only server that writes a line to
+whoever it accepts. `repro/windows-fast-client.ps1` builds the client and counts the outcome against
+the release, against the release with a client that waits 100 ms first, and against a build of the
+fix. `repro/windows-fast-client-trace.patch` makes bare-pipe 4.4.2 print the times it compares.
+
+The fix (branch `owner-check-precise-clock`) takes the time the pipe connected from
+`GetSystemTimePreciseAsFileTime`.
+
+From a developer PowerShell (for `cl`), with a build of the fix branch and, optionally, of 4.4.2
+with the trace patch applied:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File repro\windows-fast-client.ps1 -Fix C:\repro\bare-pipe-fix -Trace C:\repro\bare-pipe-trace
+```
+
+**Result** (`evidence/windows-fast-client-AMD64.txt`; Windows 11 Pro build 26200, Bare 1.40.2;
+server and client are the same user in the same session):
+
+| Build | Client | Served | Dropped |
+|---|---|---|---|
+| release 4.4.2 | connects at once | 151 | **49 of 200** |
+| release 4.4.2 | waits 100 ms first | 40 | 0 of 40 |
+| fix | connects at once | 200 | 0 of 200 |
+
+In the traced run, each of the 3 drops in 20 connections shows a process creation time about 1.2 ms
+later than the coarse time the pipe connected and about 6 ms earlier than the precise clock read at
+the same point:
+
+```
+acl pid=15036 created=134421802574997697 connected=134421802574985609 precise=134421802575062348 drop=1
+acl pid=7236 created=134421802575629453 connected=134421802575664458 precise=134421802575670930 drop=0
+```
+
+The upstream test suite passes on the fix build on Windows.

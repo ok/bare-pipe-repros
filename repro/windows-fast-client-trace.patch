@@ -1,0 +1,16 @@
+--- a/lib/acl/win32.h	2026-12-19 19:57:11
++++ b/lib/acl/win32.h	2026-12-19 19:57:11
+@@ -120,6 +120,13 @@
+   int err;
+   FILETIME created, exited, kernel, user;
+ 
++  if (GetProcessTimes(process, &created, &exited, &kernel, &user) && getenv("BARE_PIPE_ACL_TRACE")) {
++    FILETIME precise;
++    GetSystemTimePreciseAsFileTime(&precise);
++    fprintf(stderr, "acl pid=%lu created=%llu connected=%llu precise=%llu drop=%d\n", (unsigned long) pid, (unsigned long long) bare_pipe_acl__filetime(&created), (unsigned long long) connected, (unsigned long long) bare_pipe_acl__filetime(&precise), bare_pipe_acl__filetime(&created) > connected);
++    fflush(stderr);
++  }
++
+   if (!GetProcessTimes(process, &created, &exited, &kernel, &user)) {
+     err = uv_translate_sys_error(GetLastError());
+   } else if (bare_pipe_acl__filetime(&created) > connected) {
